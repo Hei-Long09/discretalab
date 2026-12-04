@@ -1,0 +1,15 @@
+import type { Graph } from './types';
+export const generatorNames={example:'Ejemplo Dijkstra',complete:'Completo Kₙ',path:'Camino Pₙ',cycle:'Ciclo Cₙ',star:'Estrella',bipartite:'Bipartito Kₘ,ₙ',binary:'Árbol binario',tree:'Árbol aleatorio',random:'Grafo aleatorio',wheel:'Rueda',petersen:'Petersen',bridges:'Siete puentes',huaraz:'Huaraz conectado'};
+export type Generator=keyof typeof generatorNames;
+export function generate(type:Generator,n=6,m=3,random=Math.random):Graph {n=Math.max(1,Math.min(16,Math.floor(n)));m=Math.max(1,Math.min(8,Math.floor(m)));if(type==='example')n=6;if(type==='petersen')n=10;if(type==='bridges')n=4;if(type==='huaraz')n=9;if(type==='cycle')n=Math.max(3,n);if(type==='wheel')n=Math.max(4,n);if(type==='bipartite')n=Math.min(n,8);const count=type==='bipartite'?n+m:n;const g:Graph={vertices:Array.from({length:count},(_,i)=>({id:`v${i}`,label:String.fromCharCode(65+i),x:400+175*Math.cos(2*Math.PI*i/count-Math.PI/2),y:230+175*Math.sin(2*Math.PI*i/count-Math.PI/2)})),edges:[],directed:false,weighted:type==='example'||type==='huaraz',multi:type==='bridges'};const add=(a:number,b:number,w=1)=>g.edges.push({id:`e${g.edges.length}`,source:`v${a}`,target:`v${b}`,weight:w});
+if(type==='complete')for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)add(a,b);
+if(type==='path'||type==='cycle')for(let i=0;i<n-1;i++)add(i,i+1);if(type==='cycle')add(n-1,0);
+if(type==='star')for(let i=1;i<n;i++)add(0,i);
+if(type==='bipartite'){g.vertices.forEach((v,i)=>{const left=i<n;const j=left?i:i-n;const total=left?n:m;v.x=left?210:590;v.y=45+(j+1)*370/(total+1);v.color=left?'#7650d8':'#0e9f8f';});for(let a=0;a<n;a++)for(let b=n;b<count;b++)add(a,b);}
+if(type==='binary'||type==='tree'){for(let i=1;i<n;i++)add(type==='binary'?Math.floor((i-1)/2):Math.floor(random()*i),i);if(type==='binary')g.vertices.forEach((v,i)=>{const level=Math.floor(Math.log2(i+1));const start=2**level-1;v.x=(i-start+1)*800/(2**level+1);v.y=65+level*90;});}
+if(type==='random')for(let a=0;a<n;a++)for(let b=a+1;b<n;b++)if(random()<.3)add(a,b,Math.floor(random()*9)+1);
+if(type==='wheel'){g.vertices[0].x=400;g.vertices[0].y=230;for(let i=1;i<n;i++){g.vertices[i].x=400+175*Math.cos(2*Math.PI*(i-1)/(n-1));g.vertices[i].y=230+175*Math.sin(2*Math.PI*(i-1)/(n-1));add(0,i);add(i,i===n-1?1:i+1);}}
+if(type==='petersen')for(let i=0;i<5;i++){g.vertices[i+5].x=400+85*Math.cos(2*Math.PI*i/5-Math.PI/2);g.vertices[i+5].y=230+85*Math.sin(2*Math.PI*i/5-Math.PI/2);add(i,(i+1)%5);add(i,i+5);add(i+5,(i+2)%5+5);}
+if(type==='bridges')[[0,1],[0,1],[0,2],[0,2],[0,3],[1,3],[2,3]].forEach(([a,b])=>add(a,b));
+if(type==='example')[[0,1,4],[0,2,6],[1,2,2],[1,3,3],[2,4,5],[3,4,4],[3,5,2],[4,5,3]].forEach(([a,b,w])=>add(a,b,w));
+if(type==='huaraz'){const names=['UNASAM','Plaza de Armas','Hospital','Mercado','Municipalidad','Estadio','Terminal','Colegio','Parque'];g.vertices.forEach((v,i)=>{v.label=names[i];v.x=130+(i%3)*270;v.y=70+Math.floor(i/3)*155;});[[0,1,4],[0,3,3],[1,2,2],[1,4,3],[2,5,4],[3,4,2],[3,6,5],[4,5,2],[4,7,3],[5,8,4],[6,7,2],[7,8,2],[0,4,6]].forEach(([a,b,w])=>add(a,b,w));}return g;}
